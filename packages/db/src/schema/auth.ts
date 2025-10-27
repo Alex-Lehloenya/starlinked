@@ -1,4 +1,9 @@
 import { boolean, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  invitationStatus,
+  organizationStatus,
+  organizationType,
+} from "../utils/enums.js";
 
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
@@ -73,10 +78,14 @@ export const teams = pgTable("teams", {
   organizationId: text("organization_id")
     .notNull()
     .references(() => organizations.id, { onDelete: "cascade" }),
-  createdAt: timestamp("created_at").notNull(),
-  updatedAt: timestamp("updated_at").$onUpdate(
-    () => /* @__PURE__ */ new Date()
-  ),
+  description: text("description"),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => /* @__PURE__ */ new Date())
+    .notNull(),
+  deletedAt: timestamp("deleted_at"), // Soft delete
 });
 
 export const teamMembers = pgTable("team_members", {
@@ -87,7 +96,11 @@ export const teamMembers = pgTable("team_members", {
   userId: text("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
-  createdAt: timestamp("created_at"),
+  role: text("role"), // Optional role in team
+  isActive: boolean("is_active").default(true).notNull(),
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+  leftAt: timestamp("left_at"), // When member left the team
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const organizations = pgTable("organizations", {
@@ -95,7 +108,13 @@ export const organizations = pgTable("organizations", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   logo: text("logo"),
-  createdAt: timestamp("created_at").notNull(),
+  type: organizationType("type").notNull(),
+  status: organizationStatus("status").default("active").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => /* @__PURE__ */ new Date())
+    .notNull(),
   metadata: text("metadata"),
 });
 
@@ -108,7 +127,14 @@ export const members = pgTable("members", {
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   role: text("role").default("member").notNull(),
-  createdAt: timestamp("created_at").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+  leftAt: timestamp("left_at"), // When member left the org
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => /* @__PURE__ */ new Date())
+    .notNull(),
 });
 
 export const invitations = pgTable("invitations", {
@@ -119,7 +145,7 @@ export const invitations = pgTable("invitations", {
   email: text("email").notNull(),
   role: text("role"),
   teamId: text("team_id"),
-  status: text("status").default("pending").notNull(),
+  status: invitationStatus("status").default("pending").notNull(),
   expiresAt: timestamp("expires_at").notNull(),
   inviterId: text("inviter_id")
     .notNull()
