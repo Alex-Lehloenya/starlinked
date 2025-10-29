@@ -38,9 +38,9 @@ export default function OrganizationsPage() {
   const [typeFilter, setTypeFilter] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [formData, setFormData] = useState({
-    name: "",
-    slug: "",
-    logo: "",
+    name: undefined,
+    slug: undefined,
+    logo: undefined,
     type: "client" as "internal" | "partner" | "client",
   });
 
@@ -112,6 +112,7 @@ export default function OrganizationsPage() {
                     setFormData({ ...formData, slug: e.target.value })
                   }
                   pattern="^[a-z0-9-]+$"
+                  placeholder="acme-corp"
                   required
                   value={formData.slug}
                 />

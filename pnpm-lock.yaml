@@ -339,7 +339,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/auth
       '@tanstack/react-form':
-        specifier: ^1.12.3
+        specifier: ^1.23.8
         version: 1.23.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@tanstack/react-query':
         specifier: ^5.85.5
